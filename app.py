@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
+import importlib
 
 st.set_page_config(page_title="Jet Engine Fault Detection", page_icon="✈️", layout="wide")
 
@@ -9,6 +10,21 @@ st.title("✈️ Jet Engine Fault Detection")
 st.caption("Upload engine sensor CSV to get condition predictions")
 
 artifacts_dir = Path("artifacts")
+
+# Compatibility shim for scikit-learn pickled artifacts across versions
+# Some artifacts created with older/newer scikit-learn reference private
+# helpers like `_RemainderColsList` that may not exist in the running
+# version. We define a lightweight fallback to allow unpickling.
+try:
+    ct_module = importlib.import_module("sklearn.compose._column_transformer")
+    if not hasattr(ct_module, "_RemainderColsList"):
+        class _RemainderColsList(list):
+            pass
+        setattr(ct_module, "_RemainderColsList", _RemainderColsList)
+except Exception:
+    # If sklearn is unavailable or module path changed, ignore;
+    # joblib.load will raise a clear error below which we surface in the UI.
+    pass
 
 @st.cache_resource(show_spinner=False)
 def load_artifacts():
