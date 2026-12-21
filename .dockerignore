@@ -1,0 +1,12 @@
+.git
+.gitignore
+*.pyc
+__pycache__
+.pytest_cache
+.ipynb_checkpoints
+*.ipynb
+.DS_Store
+logs/
+venv/
+.env
+.vscode
